@@ -3,3 +3,7 @@ build/
 app/icon/AppIcon.iconset/
 dmg-staging/
 *.log
+*.credentials.yaml
+.dsh/
+.env
+.env.*
