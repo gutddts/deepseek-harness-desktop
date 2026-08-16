@@ -1,0 +1,5 @@
+.DS_Store
+build/
+app/icon/AppIcon.iconset/
+dmg-staging/
+*.log
