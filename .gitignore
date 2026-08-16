@@ -7,3 +7,6 @@ dmg-staging/
 .dsh/
 .env
 .env.*
+
+# 已构建的 .app 产物（用 build.sh 重新生成）
+DeepSeek Harness.app/
