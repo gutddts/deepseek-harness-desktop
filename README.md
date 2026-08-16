@@ -6,6 +6,12 @@
 
 > 说明：`dsh` 是 DeepSeek 官方的 agent harness（Everything is a Plugin）。本应用只是它的桌面外壳，核心服务来自上游 `@deepseek-ai/dsh`。桌面体验 = 原生窗口内的 Web UI（默认 `http://127.0.0.1:3080`）。
 
+## 界面预览
+
+![DeepSeek Harness 主界面](docs/dsh-ui.png)
+
+> 截图环境已安装 dsh-web-ui 插件全家桶（任务看板 / Git 图谱 / 皮肤中心 / 梁神模式 / 鲸鱼娘宠物 / SSH / 实时吞吐等），详见下文。
+
 ## 功能
 
 - 🖥️ **原生 macOS 应用**：Swift + WKWebView，有 Dock 图标、菜单栏（⌘Q / ⌘R / 编辑菜单）
