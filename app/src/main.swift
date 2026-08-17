@@ -97,6 +97,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
 
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default()
+        config.preferences.javaScriptCanOpenWindowsAutomatically = true
         webView = WKWebView(frame: window.contentLayoutRect, configuration: config)
         webView.navigationDelegate = self
         webView.allowsMagnification = true
@@ -274,6 +275,45 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     }
 
     // MARK: - WKNavigationDelegate
+
+    /// 站内通知等里的外链：交给系统浏览器打开，应用本身不跳走。
+    /// 同时覆盖 window.open / target=_blank（此时 navigationAction.targetFrame == nil）。
+    func webView(_ webView: WKWebView,
+                 decidePolicyFor navigationAction: WKNavigationAction,
+                 preferences: WKWebpagePreferences,
+                 decisionHandler: @escaping (WKNavigationActionPolicy, WKWebpagePreferences) -> Void) {
+        guard let url = navigationAction.request.url else {
+            decisionHandler(.cancel, preferences)
+            return
+        }
+        // 放行 DSH 本体（127.0.0.1:3080）与内嵌 data/about/blob 页
+        if url.scheme == "data" || url.scheme == "about" || url.scheme == "blob" {
+            decisionHandler(.allow, preferences)
+            return
+        }
+        if url.host == "127.0.0.1" && (url.port ?? 80) == 3080 {
+            decisionHandler(.allow, preferences)
+            return
+        }
+        // 外链 → 系统浏览器
+        if url.scheme == "http" || url.scheme == "https" {
+            NSWorkspace.shared.open(url)
+        }
+        decisionHandler(.cancel, preferences)
+    }
+
+    /// target=_blank / window.open 在部分 macOS 版本会直接走到这里：同样交系统浏览器打开。
+    func webView(_ webView: WKWebView,
+                 createWebViewWith configuration: WKWebViewConfiguration,
+                 for navigationAction: WKNavigationAction,
+                 windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if let url = navigationAction.request.url {
+            if url.scheme == "http" || url.scheme == "https" {
+                NSWorkspace.shared.open(url)
+            }
+        }
+        return nil
+    }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         guard attempts < maxAttempts * 2 else { return }
